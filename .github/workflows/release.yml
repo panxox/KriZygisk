@@ -1,12 +1,11 @@
 name: Release
 run-name: Release ${{ github.ref_name }} by ${{ github.actor }}
 
-# Manual only (Actions -> Release -> Run workflow). Builds the release ZIP of the chosen branch
-# and publishes a GitHub release: tag = verName from build.gradle.kts, notes from
-# docs/release-notes/<tag>.md, assets = the release ZIP and its .sha256. An existing release
-# for that tag keeps its tag and files; with "notes_only" its text is replaced from the notes
-# file and nothing is built. For a new build, bump verName first.
-# (This file was touched after the repository was recreated, so Actions registers it again.)
+# Manual (Actions -> Release -> Run workflow) or on a version tag push (v*). Builds the release
+# ZIP of the chosen branch and publishes a GitHub release: tag = verName from build.gradle.kts,
+# notes from docs/release-notes/<tag>.md, assets = the release ZIP and its .sha256. An existing
+# release for that tag keeps its tag and files; with "notes_only" its text is replaced from the
+# notes file and nothing is built. For a new build, bump verName first.
 
 on:
   workflow_dispatch:
@@ -15,6 +14,9 @@ on:
         description: 'Only refresh the text of the existing release from docs/release-notes'
         type: boolean
         default: false
+  push:
+    tags:
+      - "v*"
 
 # id-token and attestations: the build provenance of the release ZIP (GitHub artifact
 # attestation, Sigstore-signed with no key of ours). Anyone checks a downloaded ZIP with
@@ -170,8 +172,8 @@ jobs:
             "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/docs/CHANGELOG.md" > update.json
           cat update.json
           python3 .github/scripts/changelog.py || echo "::warning::CHANGELOG.md was not regenerated; run python3 .github/scripts/changelog.py"
-          git config user.name "krilikd"
-          git config user.email "240499721+krilikd@users.noreply.github.com"
+          git config user.name "panxox"
+          git config user.email "panxox@users.noreply.github.com"
           git add update.json CHANGELOG.md
           git commit -m "update.json: $TAG ($code)"
           for i in 1 2 3; do
