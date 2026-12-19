@@ -3,6 +3,8 @@
   <a href="docs/README.ru.md"><img src="https://img.shields.io/badge/🇷🇺%20Русский-1f2937?style=flat-square" alt="Русский"></a>
 </p>
 
+<p align="center"><b>Personal fork:</b> adds a Simplified Chinese WebUI; releases are published at <a href="https://github.com/panxox/KriZygisk/releases">panxox/KriZygisk</a>.</p>
+
 <p align="center">
   <img src="docs/assets/readme-cover.svg" alt="KriZygisk — one system with KRILIKD Kernel and AutoSystemBoost" width="100%" align="top"><br><a href="https://github.com/krilikd-factory/KRILIKD-KERNEL"><img src="docs/assets/readme-link-1.svg" alt="KRILIKD Kernel" width="33.33%" align="top"></a><a href="https://github.com/krilikd-factory/KriZygisk"><img src="docs/assets/readme-link-2.svg" alt="KriZygisk" width="33.33%" align="top"></a><a href="https://github.com/krilikd-factory/AutoSystemBoost"><img src="docs/assets/readme-link-3.svg" alt="AutoSystemBoost" width="33.33%" align="top"></a>
 </p>
