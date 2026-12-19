@@ -388,13 +388,16 @@ androidComponents.onVariants { variant ->
                 }
             }
 
-            fileTree(moduleDir).visit {
-                if (isDirectory) return@visit
+            // Snapshot the file list first: the checksum sidecars are written next to the files,
+            // and walking the live tree can visit them and create .sha256.sha256... forever on
+            // some filesystems (WSL's /mnt/d).
+            val moduleFiles = fileTree(moduleDir).files.filter { it.isFile }.sortedBy { it.path }
+            moduleFiles.forEach { f ->
                 val md = MessageDigest.getInstance("SHA-256")
-                file.forEachBlock(4096) { bytes, size ->
+                f.forEachBlock(4096) { bytes, size ->
                     md.update(bytes, 0, size)
                 }
-                file(file.path + ".sha256").writeText(Hex.encodeHexString(md.digest()))
+                File(f.path + ".sha256").writeText(Hex.encodeHexString(md.digest()))
             }
         }
     }
