@@ -7,6 +7,12 @@ Newest first. Each entry links to its full release notes (English and Russian) a
 GitHub release with the ZIP. The short list that root managers show is
 [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
+## 🧬 KriZygisk v4.9-zh.1
+
+**KriZygisk v4.9 with a Simplified Chinese WebUI.**
+
+[Full notes](docs/release-notes/v4.9-zh.1.md) · [Release](https://github.com/krilikd-factory/KriZygisk/releases/tag/v4.9-zh.1)
+
 ## 🧬 KriZygisk v4.4
 
 **Cleaner unmount for excluded apps (every /data/adb mount and loop image, all root managers), KernelSU umount kept in step, ColorOS/OxygenOS fixes.**
