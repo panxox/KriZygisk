@@ -8,13 +8,13 @@
 </p>
 
 <p align="center"><strong>One Zygisk for both module APIs — quiet when idle, honest about its state.</strong></p>
-<p align="center">🍃 <b>About 613 KB on the device</b> — with both module APIs, per-module crash protection and a WebUI inside.</p>
+<p align="center">🍃 <b>About 688 KB on the device</b> — with both module APIs, per-module crash protection and a WebUI inside.</p>
 <p align="center">A ptrace-based Zygisk for every root manager: KernelSU and its forks (KernelSU Next, SukiSU Ultra, ReSukiSU, YukiSU, WildKSU, MKSU, RKSU…), APatch and FolkPatch, Magisk, Kitsune Mask and Magisk Alpha.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/ZYGISK_API-v5-16a34a?style=for-the-badge" alt="Zygisk API v5">
   <img src="https://img.shields.io/badge/ZYGISK_NEXT_API-v4-0f766e?style=for-the-badge" alt="Zygisk Next API v4">
-  <img src="https://img.shields.io/badge/INSTALLED-%E2%89%88613_KB_(arm64)-16a34a?style=for-the-badge" alt="About 613 KB installed on arm64">
+  <img src="https://img.shields.io/badge/INSTALLED-%E2%89%88688_KB_(arm64)-16a34a?style=for-the-badge" alt="About 688 KB installed on arm64">
   <img src="https://img.shields.io/badge/CONFIG-EVENT--DRIVEN-0ea5e9?style=for-the-badge" alt="Event-driven config">
   <img src="https://img.shields.io/badge/WEBUI-RU_%2F_EN_%2F_ZH_%2F_AMOLED_%2F_GLASS-f59e0b?style=for-the-badge" alt="WebUI in Russian, English and Chinese: AMOLED, light, Liquid Glass">
 </p>
@@ -48,7 +48,7 @@ What sets it apart:
 >
 > 🔎 **Transparent.** The WebUI shows whether every module loaded, why one is off and what it costs per app. The Action button prints one result and a short summary, a 10-second check gives one verdict, and a crash report takes one tap.
 >
-> 🍃 **Small and quiet, with nothing cut out.** About **613 KB installed** on arm64, measured in every build ([docs/SIZE_PLAN.md](docs/SIZE_PLAN.md)). Changes arrive through inotify, with no polling and no timers. No size or speed ranking against other providers is claimed until it is measured ([docs/perf](docs/perf/README.md)).
+> 🍃 **Small and quiet, with nothing cut out.** About **688 KB installed** on arm64, measured in every build ([docs/SIZE_PLAN.md](docs/SIZE_PLAN.md)). Changes arrive through inotify, with no polling and no timers. No size or speed ranking against other providers is claimed until it is measured ([docs/perf](docs/perf/README.md)).
 >
 > 🤝 **Built for ASB.** AutoSystemBoost recognises KriZygisk exactly and reads its real state.
 
@@ -64,7 +64,7 @@ What sets it apart:
 | 🚪 **KRILIKD exec gate** | On a KRILIKD kernel with `CONFIG_KRILIKD_EXEC_GATE`, Zygote is caught right after `execve()` and init is not traced. The kernel lets a held task go after 3 s; other kernels work as before. |
 | 🧷 **KernelSU + SUSFS** | The kernel unmounts; KriZygisk skips its duplicate Zygote unmount and namespace switch. |
 | 🚫 **Exclusion and DenyList** | Chosen user apps load no modules, with optional unmount. For the manager's DenyList: Ignore, No modules or With modules. Module mounts made after boot are detached in apps meant to be clean. |
-| 🪶 **Small on disk** | v4.2 installed: about 613 KB on arm64 (armeabi-v7a ≈464 KB, x86_64 ≈655 KB, riscv64 ≈475 KB); the release ZIP for all four ABIs is ≈1,000 KB. CI checks every build against a size budget; each step is listed in [docs/SIZE_PLAN.md](docs/SIZE_PLAN.md); no feature removed. |
+| 🪶 **Small on disk** | v4.9-zh.1 installed: about 688 KB on arm64 (armeabi-v7a ≈521 KB, x86_64 ≈736 KB, riscv64 ≈541 KB); the release ZIP for all four ABIs is ≈1,144 KB. CI checks every build against a size budget; each step is listed in [docs/SIZE_PLAN.md](docs/SIZE_PLAN.md); no feature removed. |
 | 🔄 **Updates without a full reboot** | On KernelSU and its forks an update over an earlier KriZygisk goes live through the manager's hot install; the WebUI offers **Apply** — a userspace restart of about 20 s instead of rebooting the kernel. Over another Zygisk, or elsewhere: reboot as usual. |
 | 🍃 **Light when idle** | Config and crash reports are watched through inotify, no timers. 1 of 16 workers stays when idle, freed memory goes back to the system, and the daemon starts no helper tools (on KernelSU, one SUSFS version check). An app that no module is scoped to starts without asking the daemon. A broken or half-written config keeps the last good list. |
 | 🧰 **Diagnostics** | Action button (with Boot and Kernel rows), 10-second check, a report in Downloads on tap (without the exclusion list), `events.log`, the console log of a previous boot that did not complete from pstore, optional logs to dmesg. |
@@ -90,7 +90,7 @@ Android 17 and 18: CI runs the full emulator check on API 28, 30, 33–36, 37.0 
 
 Not yet in KriZygisk: Zygisk Next API modules for native services other than Zygote (a `zn_modules.txt` target such as `name=surfaceflinger`), which Zygisk Next and ZNNext load. KriZygisk loads ZN modules in Zygote, its apps, system_server and HyperOS's `hyos_spawner`, and lists such a module without loading it; see [UPSTREAM.md](UPSTREAM.md).
 
-MeowZygisk (release v4, 2026-11-09; source read, not run on a phone) is a ReZygisk fork that keeps the module id `rezygisk`. ¹ Its `LICENSE` file is GPL-3.0, its README and NOTICE say AGPL-3.0. Installed on arm64 (64-bit only ABI list): MeowZygisk v4 704 808 B, KriZygisk v4.2 612 683 B.
+MeowZygisk (release v4, 2026-11-09; source read, not run on a phone) is a ReZygisk fork that keeps the module id `rezygisk`. ¹ Its `LICENSE` file is GPL-3.0, its README and NOTICE say AGPL-3.0. Installed on arm64 (64-bit only ABI list): MeowZygisk v4 704 808 B, KriZygisk v4.9-zh.1 688 360 B.
 
 ## 📋 Checked on
 
