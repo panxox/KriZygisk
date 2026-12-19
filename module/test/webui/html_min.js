@@ -5,7 +5,7 @@
 // - the same pixels: the source page and the minified page, both running the same script.js and
 //   style.css, render identically in several states, languages and themes;
 // - the release page as shipped (its own minified script.js and style.css) runs without page
-//   errors in Russian and English.
+//   errors in Russian, English and Chinese.
 // Usage: node module/test/webui/html_min.js <release webroot> [screenshot prefix]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -157,8 +157,8 @@ function domList() {
     ['ru-light', { scheme: 'light', storage: { 'krizygisk.theme': 'light' } }, null],
     ['en-glass', { storage: { 'krizygisk.lang': 'en', 'krizygisk.theme': 'glass' } }, null],
     ['ru-langmenu', {}, async (p) => { await p.click('#btn-lang'); }],
-    // The Settings page in both languages, details open.
-    ...['ru', 'en'].map((lang) => [`${lang}-settings`, { storage: { 'krizygisk.lang': lang } }, async (p) => {
+    // The Settings page in every language, details open.
+    ...['ru', 'en', 'zh'].map((lang) => [`${lang}-settings`, { storage: { 'krizygisk.lang': lang } }, async (p) => {
       await p.click('[data-tab="settings"]');
       await p.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     }]),
@@ -180,8 +180,8 @@ function domList() {
   }
   await cmp.close();
 
-  // The release webroot as shipped, in both languages.
-  for (const lang of ['ru', 'en']) {
+  // The release webroot as shipped, in every language.
+  for (const lang of ['ru', 'en', 'zh']) {
     const c = await open(browser, REL, { storage: { 'krizygisk.lang': lang } });
     const r = await c.p.evaluate(() => ({ lang: document.documentElement.lang, title: document.getElementById('hero-title').textContent,
       cards: document.querySelectorAll('.card, section').length }));

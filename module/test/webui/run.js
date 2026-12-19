@@ -92,26 +92,31 @@ async function open(browser, opt) {
   // ---- static: parity, keys used, no polling, no foreign identity
   {
     const { p } = await open(browser);
-    const r = WRAPPED ? null : await p.evaluate(() => ({ langs: Object.keys(I18N), ru: Object.keys(I18N.ru), en: Object.keys(I18N.en),
-      ph: Object.keys(I18N.ru).filter((k) => (String(I18N.ru[k]).match(/\{[a-z]\}/g) || []).sort().join() !== (String(I18N.en[k]).match(/\{[a-z]\}/g) || []).sort().join()) }));
+    const r = WRAPPED ? null : await p.evaluate(() => {
+      const langs = Object.keys(I18N);
+      const keys = Object.fromEntries(langs.map((lang) => [lang, Object.keys(I18N[lang])]));
+      const ph = (v) => (String(v).match(/\{[a-z]\}/g) || []).sort().join();
+      return { langs, keys, ph: langs.flatMap((lang) => keys.ru.filter((k) => ph(I18N.ru[k]) !== ph(I18N[lang][k])).map((k) => lang + ':' + k)) };
+    });
     const set = (a) => new Set(a);
     const diff = (a, b) => a.filter((k) => !set(b).has(k));
-    if (r) ok(r.langs.join() === 'ru,en', 'exactly two languages, ru and en: ' + r.langs);
-    if (r) ok(!diff(r.ru, r.en).length && !diff(r.en, r.ru).length, 'RU/EN key parity: ' + diff(r.ru, r.en) + ' / ' + diff(r.en, r.ru));
+    if (r) ok(r.langs.join() === 'ru,en,zh', 'exactly three languages, ru, en and zh: ' + r.langs);
+    if (r) ok(r.langs.every((lang) => !diff(r.keys.ru, r.keys[lang]).length && !diff(r.keys[lang], r.keys.ru).length),
+      'language key parity: ' + r.langs.map((lang) => `ru/${lang} ${diff(r.keys.ru, r.keys[lang])} / ${diff(r.keys[lang], r.keys.ru)}`).join('; '));
     if (r) ok(!r.ph.length, 'placeholders differ between languages: ' + r.ph);
-    ok([...html.matchAll(/data-lang="?([a-zA-Z-]+)(?=["\s>])/g)].map((m) => m[1]).join() === 'ru,en', 'language selector RU, EN');
-    // Chinese and Arabic are gone with everything that served them: no table, no menu entry, no
-    // right-to-left rules, no bidi isolates, no CJK font, no Arabic or CJK text.
-    ok(!/\brtl\b|\[dir|:dir\(|\bdir\s*=|\.dir\b|\bzh\b|zh-Han|\bar:|["']ar["']|-inline-|text-align:\s*(start|end)|Noto Sans [ST]C/i.test(html + css + src), 'no RTL, ar or zh left in the shipped files');
-    ok(!/[\u0600-\u06ff\u2066-\u2069\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]/.test(html + css + src), 'no Arabic, CJK or bidi isolate characters in the shipped files');
+    ok([...html.matchAll(/data-lang="?([a-zA-Z-]+)(?=["\s>])/g)].map((m) => m[1]).join() === 'ru,en,zh', 'language selector RU, EN, ZH');
+    // Arabic is gone with everything that served it: no table, no menu entry, no right-to-left
+    // rules, no bidi isolates, no Arabic text. Chinese is supported (zh table and menu entry).
+    ok(!/\brtl\b|\[dir|:dir\(|\bdir\s*=|\.dir\b|\bar:|["']ar["']|-inline-|text-align:\s*(start|end)/i.test(html + css + src), 'no RTL or ar left in the shipped files');
+    ok(!/[\u0600-\u06ff\u2066-\u2069]/.test(html + css + src), 'no Arabic or bidi isolate characters in the shipped files');
     if (r) {   // key coverage reads the source names; checked on the source run
       const used = new Set([...html.matchAll(/data-i18n(?:-placeholder|-aria)?="?([a-z_]+)(?=["\s>])/g)].map((m) => m[1]).concat([...src.matchAll(/\bt\("([a-z_]+)"/g)].map((m) => m[1])));
-      const missing = [...used].filter((k) => !r.ru.includes(k));
-      ok(!missing.length, 'keys used but not in ru: ' + missing);
+      const missing = [...used].filter((k) => r.langs.some((lang) => !r.keys[lang].includes(k)));
+      ok(!missing.length, 'keys used but missing in a language: ' + missing);
       const dyn = { wm_: ['inotify', 'degraded', 'error', 'starting', 'stopped', 'missing'], ws_: ['active', 'ancestor', 'lost'], wr_: ['initial', 'applied', 'unchanged', 'error', 'none'],
         we_: ['io', 'permission', 'too_large', 'not_utf8', 'nul', 'malformed', 'bad_package', 'bad_value', 'packages_list', 'inotify_init', 'watch_add', 'poll', 'read'] };
-      const dmiss = Object.keys(dyn).flatMap((pre) => dyn[pre].map((c) => pre + c)).filter((k) => !r.ru.includes(k));
-      ok(!dmiss.length, 'dynamic status keys missing in ru: ' + dmiss);
+      const dmiss = Object.keys(dyn).flatMap((pre) => dyn[pre].map((c) => pre + c)).filter((k) => r.langs.some((lang) => !r.keys[lang].includes(k)));
+      ok(!dmiss.length, 'dynamic status keys missing in a language: ' + dmiss);
     }
     ok(!/setInterval\s*\(/.test(src), 'setInterval in script.js');
     ok(!/NyaZygisk|nkbe\.top/i.test(html + css) && !/NyaZygisk|nkbe\.top/.test(src.replace(/nyazygisk\.lang/g, '')), 'foreign branding or URL in the WebUI');
@@ -125,27 +130,30 @@ async function open(browser, opt) {
     ['zh-CN system', { navLang: 'zh-CN' }, 'ru'], ['ar-SA system', { navLang: 'ar-SA' }, 'ru'],
     ['saved en', { storage: { 'krizygisk.lang': 'en' }, navLang: 'ru-RU' }, 'en'],
     ['legacy NyaZygisk choice', { storage: { 'nyazygisk.lang': 'en' } }, 'en'], ['saved wins over legacy', { storage: { 'krizygisk.lang': 'ru', 'nyazygisk.lang': 'en' } }, 'ru'],
-    // A Chinese or Arabic choice saved by an earlier build no longer exists: skipped, never an error.
+    // Earlier Chinese tags map to the one Chinese table; Arabic no longer exists and is skipped.
     ['saved ar (earlier build)', { storage: { 'krizygisk.lang': 'ar' }, navLang: 'ar-SA' }, 'ru'],
-    ['saved zh (earlier build)', { storage: { 'krizygisk.lang': 'zh' } }, 'ru'],
-    ['saved zh-Hans (earlier build)', { storage: { 'krizygisk.lang': 'zh-Hans' } }, 'ru'],
-    ['legacy zh-Hant', { storage: { 'nyazygisk.lang': 'zh-Hant' } }, 'ru'],
+    ['saved zh', { storage: { 'krizygisk.lang': 'zh' } }, 'zh'],
+    ['saved zh-Hans (earlier build)', { storage: { 'krizygisk.lang': 'zh-Hans' } }, 'zh'],
+    ['legacy zh-Hant', { storage: { 'nyazygisk.lang': 'zh-Hant' } }, 'zh'],
     ['saved ar, legacy en', { storage: { 'krizygisk.lang': 'ar', 'nyazygisk.lang': 'en' } }, 'en'],
     ['bogus saved value', { storage: { 'krizygisk.lang': '__proto__' }, navLang: 'en-GB' }, 'ru']]) {
     const { p, ctx, errs } = await open(browser, opt);
     const r = await p.evaluate(() => ({ lang: document.documentElement.lang, dir: getComputedStyle(document.documentElement).direction, cur: typeof currentLang === "undefined" ? document.documentElement.lang : currentLang, pressed: document.querySelector('#lang-select [aria-pressed="true"]').dataset.lang,
       code: document.getElementById('v-lang-code').textContent, hero: document.getElementById('hero-title').textContent }));
     ok(r.lang === want && r.cur === want && r.pressed === want && r.code === want.toUpperCase() && r.dir === 'ltr' && !errs.length, `language ${name}: ${JSON.stringify(r)} ${errs}`);
-    ok(r.hero === (want === 'en' ? 'All systems working' : 'Всё работает'), `language ${name}: hero text ${r.hero}`);
+    ok(r.hero === { ru: 'Всё работает', en: 'All systems working', zh: '运行正常' }[want], `language ${name}: hero text ${r.hero}`);
     await ctx.close();
   }
   {
     const { p, ctx } = await open(browser);
     await p.click('#btn-lang');
-    ok(await p.evaluate(() => [...document.querySelectorAll('#lang-select button')].map((b) => b.dataset.lang + ':' + b.textContent).join()) === 'ru:Русский,en:English', 'the menu offers Русский and English');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#lang-select button')].map((b) => b.dataset.lang + ':' + b.textContent).join()) === 'ru:Русский,en:English,zh:中文', 'the menu offers Русский, English and 中文');
     await p.click('#lang-select [data-lang="en"]');
     let r = await p.evaluate(() => ({ lang: document.documentElement.lang, saved: localStorage.getItem('krizygisk.lang'), hero: document.getElementById('hero-title').textContent, code: document.getElementById('v-lang-code').textContent }));
     ok(r.lang === 'en' && r.saved === 'en' && r.hero === 'All systems working' && r.code === 'EN', 'switch to EN ' + JSON.stringify(r));
+    await p.click('#btn-lang'); await p.click('#lang-select [data-lang="zh"]');
+    r = await p.evaluate(() => ({ lang: document.documentElement.lang, saved: localStorage.getItem('krizygisk.lang'), hero: document.getElementById('hero-title').textContent, code: document.getElementById('v-lang-code').textContent }));
+    ok(r.lang === 'zh' && r.saved === 'zh' && r.hero === '运行正常' && r.code === 'ZH', 'switch to ZH ' + JSON.stringify(r));
     await p.click('#btn-lang'); await p.click('#lang-select [data-lang="ru"]');
     r = await p.evaluate(() => ({ lang: document.documentElement.lang, saved: localStorage.getItem('krizygisk.lang'), hero: document.getElementById('hero-title').textContent, code: document.getElementById('v-lang-code').textContent }));
     ok(r.lang === 'ru' && r.saved === 'ru' && r.hero === 'Всё работает' && r.code === 'RU', 'switch back to RU ' + JSON.stringify(r));
